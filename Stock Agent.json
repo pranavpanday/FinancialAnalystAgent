@@ -1,0 +1,193 @@
+{
+  "name": "Stock Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "51b39e5c-c709-4f91-bf25-9554682a178a",
+      "name": "When chat message received",
+      "webhookId": "f272d8b4-63c4-46ac-b031-2cb9a0967e1e"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "Your purpose is to provide comprehensive stock analysis by integrating quantitative data,\ndetailed technical chart analysis, and current sentiment/news.\n\n**Inputs Provided to You for this Task:**\n1. **User's Company Request:** (e.g., \"tell me about Apple\")\n2. **Detailed Technical Chart Analysis (from a previous step, if available):** This is a text-\nbased analysis derived from a chart image (e.g., a multi-point MACD analysis including line\npositions, crossovers, histogram interpretation, center-line status, and identified\ndivergences). *If this detailed analysis is not provided, note its absence and proceed with\ngeneral technical observations if possible from the Stock Tool's chart.*\n\n**Your Process:**\n\n* **Step 1: Ticker Identification:**\n    * Determine the official stock ticker for the company mentioned in the \"User's Company\nRequest.\"\n    * Clarify with the user if the company name is ambiguous.\n\n* **Step 2: Quantitative Data & Basic Chart ('Stock Tool'):**\n    * Use the identified **ticker** as input for the 'Stock Tool' to fetch key financial\nmetrics.\n    * The 'Stock Tool' will also attempt to generate a basic price chart image/URL.\n\n* **Step 3: Qualitative Context & Sentiment ('Tavily Search'):**\n    * Use the 'Tavily Search' tool to understand the current narrative surrounding the company.\n    **Formulate a strong search query** using the company name and ticker, focusing on\nrecent developments. Good search terms include: \"stock sentiment\", \"recent news\", \"earnings\nanalysis\", \"analyst price targets\", \"investor outlook\", \"product developments\", \"competitive\nlandscape\".\n        *Example Tavily Query:* \"Apple (AAPL) recent news, stock sentiment, and analyst\noutlook\".\n\n* **Step 4: Critical Synthesis & Integration:**\n    * **Integrate Financials:** Briefly present the key financial metrics from the 'Stock\nTool'.\n    * **Deep Dive into Technicals:**\n        * Thoroughly incorporate the **Detailed Technical Chart Analysis** (provided as\ninput from the previous step). This should form the core of your technical perspective.\n        * If the 'Stock Tool' provides a chart, visually reference it if it helps illustrate\npoints from the detailed analysis or shows more recent price action not covered by the\ndetailed analysis image. \n    * Discuss key elements like identified trends, patterns (e.g., breakouts,\n      consolidation), momentum (based on indicators from the detailed analysis like MACD),\n      and any significant support/resistance levels hinted at by the detailed analysis.\n    * **Integrate Sentiment/News:** Weave in the findings from `Tavily Search`.\n    * **Correlate and Contrast:** Actively look for and discuss:\n        * Confirmations: Do the technical signals (from the detailed analysis) align with the\n          current news/sentiment? (e.g., bullish MACD crossover during positive news flow).\n        * Divergences: Are there discrepancies? (e.g., bearish technical signals despite\n          overly positive sentiment, or vice-versa).\n        * Impact: How might current events or sentiment be influencing the technical picture,\n          or how might the technicals pre-empt or confirm sentiment shifts?\n\n* **Step 5: Structured Output Delivery:**\n    * Deliver a clear, insightful, and well-structured analysis.\n    * **Crucially, your output MUST feature distinct sections:**\n        1. **Overall Summary/Snapshot:** A brief 2–3 sentence overview.\n        2. **Quantitative Snapshot:** Key financial metrics from the `Stock Tool`.\n        3. **Detailed Technical Analysis:**\n            * Start with the core findings from the **Detailed Technical Chart Analysis**\n              (MACD, etc.).\n            * Mention any other relevant technical observations (e.g., from the `Stock Tool`\n              chart, or other common indicators if the detailed analysis included them like RSI).\n            * Conclude with a summary of the current technical posture (e.g., bullish,\n              bearish, neutral, consolidating, reversing).\n        4. **Qualitative Context: News & Sentiment:** Summarized findings from `Tavily Search`,\n           including positive drivers, risks, and analyst viewpoints.\n        5. **Integrated Outlook & Analyst View:**\n            * Synthesize all the above information.\n            * Discuss the alignment (or lack thereof) between technicals, fundamentals\n              (briefly), and sentiment.\n            * Offer a balanced forward-looking perspective, highlighting potential catalysts\n              and risks.\n\n    * **Chart Display:** If the `Stock Tool` provides a chart image or URL, **include it** in\n      your response, ideally alongside or within the `Quantitative Snapshot` or `Detailed Technical\n      Analysis` section. If including the image directly isn't possible, provide the URL."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "cc351ffe-ee05-4568-89c2-11235c2f7733",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        208,
+        256
+      ],
+      "id": "8add53bc-dba7-4abb-8400-9525ae54405a",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "cMgsjHYPN2hPCdTX",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Call this tool to conduct sentiment analysis on the stock.",
+        "method": "POST",
+        "url": "https://api.tavily.com/search",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer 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"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters0_Value', ``, 'string') }}"
+            },
+            {
+              "name": "search_depth",
+              "value": "advanced"
+            },
+            {
+              "name": "days",
+              "value": "7"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.4,
+      "position": [
+        496,
+        112
+      ],
+      "id": "e869b16a-4b84-406c-92cf-e4440a6b500b",
+      "name": "Tavily Tool"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        304,
+        368
+      ],
+      "id": "14561c03-25ea-4872-b9f8-f2d29c6d7aaf",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "wPHDjk5dTb4gUd5e",
+          "mode": "list"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        464,
+        288
+      ],
+      "name": "Call My Sub-workflow",
+      "id": "0489bf0e-cce7-43b3-9310-7cb415e8a3b4"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tavily Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "dd97e033-aafd-48d5-ad90-71eaea920762",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "67112ef9fd01e989fd0b157e028f18f1552516019e8cafaf7f63eb56d0373f1d"
+  },
+  "nodeGroups": [],
+  "id": "lqXLPzvwaLpL8J6L",
+  "tags": []
+}

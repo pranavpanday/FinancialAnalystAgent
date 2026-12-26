@@ -1,0 +1,244 @@
+{
+  "name": "Stock Tool Demo",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "b67b034f-52c0-43fc-9783-0352ed14e52d",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "da464400-b4c3-46c0-96e9-1f23d16cd8a7",
+              "name": "ticker",
+              "value": "={{ $json.query }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "1659fb02-3f34-4481-b176-6e3380fa1ed0",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.chart-img.com/v2/tradingview/advanced-chart/storage",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "5CBCsW05g5144egjRE7Cw7HIEd656CWkad5OEPMH"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"theme\": \"dark\",\n  \"interval\": \"1W\",\n  \"symbol\": \"NASDAQ:{{ $json.ticker }}\",\n  \"override\": {\n    \"showStudyLastValue\": false\n  },\n  \"studies\": [\n    {\n      \"name\": \"Volume\",\n      \"forceOverlay\": true\n    },\n    {\n      \"name\": \"MACD\",\n      \"override\": {\n        \"Signal.linewidth\": 2,\n        \"Signal.color\": \"rgb(255,65,129)\"\n      }\n    }\n  ]\n}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        416,
+        0
+      ],
+      "id": "e63ee682-93d4-4e61-beff-8a7c5259a393",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        624,
+        0
+      ],
+      "id": "51e2609e-0347-4553-aecc-60fe0110ef74",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Act as an expert financial analyst and algorithmic trader specializing in technical analysis. Analyze the attached chart focusing primarily on the MACD (Moving Average Convergence Divergence) indicator in relation to the price action. \n\nProvide a rigorous, objective analysis covering the following components:\n\n1. MACD Line & Signal Line Relationship:\n   - Identify the current state of the MACD and Signal lines (e.g., bullish/bearish crossover, widening/narrowing gap).\n   - Note their position relative to the zero line (baseline) to determine overall trend strength.\n\n2. Histogram Momentum:\n   - Analyze the histogram's behavior. Is momentum accelerating or decelerating? \n   - Note any crucial inflection points, such as the histogram peaking or crossing the zero line.\n\n3. Divergences & Failures:\n   - Scan for any Classic (Regular) or Hidden divergences between the price peaks/troughs and the MACD peaks/troughs. Specify if they are bullish or bearish.\n   - Look for \"look-alike\" setups or failed crossovers that indicate a strong continuation of the current trend.\n\n4. Price Action Conformation:\n   - Contextualize the MACD signals with the price chart. Are crossovers happening at key support/resistance levels, chart patterns, or major moving averages?\n\n5. Synthesis & Outlook:\n   - Summarize the dominant market sentiment (Bullish, Bearish, or Neutral/Choppy) based on this indicator.\n   - Outline the primary scenario (continuation or reversal) and what invalidation signals to watch out for.\n\nMaintain a professional, data-driven tone. Avoid definitive predictions; speak in terms of probabilities, risk management, and key structural levels.",
+        "messages": {
+          "messageValues": [
+            {
+              "type": "HumanMessagePromptTemplate",
+              "messageType": "imageBinary"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        832,
+        0
+      ],
+      "id": "4bb4fcb3-f6d1-422c-a80b-d6a6443d79f2",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        832,
+        224
+      ],
+      "id": "35dc99a3-fed1-4baf-9275-b22da16f6754",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "cMgsjHYPN2hPCdTX",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "43141803-8382-40a0-83c6-95fef21c4712",
+              "name": "response",
+              "value": "={{ $json.text }}{{ $('HTTP Request1').item.json.url }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1184,
+        0
+      ],
+      "id": "5bb02443-e4bf-4df0-b7a6-dd498effddaf",
+      "name": "Edit Fields1"
+    }
+  ],
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "query": "TSLA"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "793012d7-a1c2-49fe-b079-a96ccbdca5f2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "67112ef9fd01e989fd0b157e028f18f1552516019e8cafaf7f63eb56d0373f1d"
+  },
+  "nodeGroups": [],
+  "id": "2f1LNpvmVypdSLtj",
+  "tags": []
+}
